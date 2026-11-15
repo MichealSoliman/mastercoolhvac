@@ -1,27 +1,33 @@
 // Initialize AOS (Animate On Scroll)
-AOS.init({
-    duration: 1000,
-    once: true,
-    offset: 100
-});
+// AOS library is only loaded on some pages; skip init where it is not present.
+if (typeof AOS !== 'undefined') {
+    AOS.init({
+        duration: 1000,
+        once: true,
+        offset: 100
+    });
+}
 
 // ========================================
 // HEADER SCROLL EFFECT
 // ========================================
 const header = document.getElementById('header');
+const headerNavInner = header ? header.querySelector('nav > div') : null;
 let lastScroll = 0;
 
-window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-    
-    if (currentScroll > 100) {
-        header.querySelector('nav > div').classList.add('header-scrolled');
-    } else {
-        header.querySelector('nav > div').classList.remove('header-scrolled');
-    }
-    
-    lastScroll = currentScroll;
-});
+if (headerNavInner) {
+    window.addEventListener('scroll', () => {
+        const currentScroll = window.pageYOffset;
+
+        if (currentScroll > 100) {
+            headerNavInner.classList.add('header-scrolled');
+        } else {
+            headerNavInner.classList.remove('header-scrolled');
+        }
+
+        lastScroll = currentScroll;
+    });
+}
 
 // ========================================
 // MOBILE MENU
@@ -30,28 +36,36 @@ const mobileMenuBtn = document.getElementById('mobile-menu-btn');
 const mobileMenu = document.getElementById('mobile-menu');
 const closeMenu = document.getElementById('close-menu');
 
-mobileMenuBtn.addEventListener('click', () => {
-    mobileMenu.classList.add('active');
-});
-
-closeMenu.addEventListener('click', () => {
-    mobileMenu.classList.remove('active');
-});
-
-// Close menu when clicking on a link
-const mobileMenuLinks = mobileMenu.querySelectorAll('a');
-mobileMenuLinks.forEach(link => {
-    link.addEventListener('click', () => {
-        mobileMenu.classList.remove('active');
-    });
-});
-
-// Close menu when clicking outside
-document.addEventListener('click', (e) => {
-    if (!mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
-        mobileMenu.classList.remove('active');
+// Only wire the menu when the #mobile-menu panel exists on this page.
+// (Pages without it handle their menu with their own inline script, or have no panel.)
+if (mobileMenu) {
+    if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('active');
+        });
     }
-});
+
+    if (closeMenu) {
+        closeMenu.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+        });
+    }
+
+    // Close menu when clicking on a link
+    const mobileMenuLinks = mobileMenu.querySelectorAll('a');
+    mobileMenuLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+        });
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!mobileMenu.contains(e.target) && !(mobileMenuBtn && mobileMenuBtn.contains(e.target))) {
+            mobileMenu.classList.remove('active');
+        }
+    });
+}
 
 // ========================================
 // COUNTER ANIMATION
@@ -84,6 +98,7 @@ function animateCounters() {
 window.addEventListener('scroll', () => {
     if (!counterAnimated) {
         const statsSection = document.querySelector('#home');
+        if (!statsSection || counters.length === 0) return;
         const sectionTop = statsSection.offsetTop;
         const sectionHeight = statsSection.offsetHeight;
         const scrollPosition = window.pageYOffset + window.innerHeight;
@@ -99,6 +114,13 @@ window.addEventListener('scroll', () => {
 // COUNTDOWN TIMER
 // ========================================
 function startCountdown() {
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    // No countdown markup on this page: do not start a timer that would fail every second.
+    if (!daysEl || !hoursEl || !minutesEl || !secondsEl) return;
+
     const countdownDate = new Date();
     countdownDate.setDate(countdownDate.getDate() + 7); // 7 days from now
     
@@ -111,17 +133,17 @@ function startCountdown() {
         const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((distance % (1000 * 60)) / 1000);
         
-        document.getElementById('days').textContent = String(days).padStart(2, '0');
-        document.getElementById('hours').textContent = String(hours).padStart(2, '0');
-        document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
-        document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
-        
+        daysEl.textContent = String(days).padStart(2, '0');
+        hoursEl.textContent = String(hours).padStart(2, '0');
+        minutesEl.textContent = String(minutes).padStart(2, '0');
+        secondsEl.textContent = String(seconds).padStart(2, '0');
+
         if (distance < 0) {
             clearInterval(timer);
-            document.getElementById('days').textContent = '00';
-            document.getElementById('hours').textContent = '00';
-            document.getElementById('minutes').textContent = '00';
-            document.getElementById('seconds').textContent = '00';
+            daysEl.textContent = '00';
+            hoursEl.textContent = '00';
+            minutesEl.textContent = '00';
+            secondsEl.textContent = '00';
         }
     }, 1000);
 }
@@ -174,26 +196,32 @@ const lightboxImage = document.getElementById('lightbox-image');
 const closeLightbox = document.getElementById('close-lightbox');
 const lightboxBtns = document.querySelectorAll('.lightbox-btn');
 
-lightboxBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-        const imageSrc = btn.getAttribute('data-image');
-        lightboxImage.src = imageSrc;
-        lightbox.classList.add('active');
-        document.body.style.overflow = 'hidden';
+if (lightbox && lightboxImage) {
+    lightboxBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const imageSrc = btn.getAttribute('data-image');
+            lightboxImage.src = imageSrc;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
     });
-});
+}
 
-closeLightbox.addEventListener('click', () => {
-    lightbox.classList.remove('active');
-    document.body.style.overflow = 'auto';
-});
-
-lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) {
+if (lightbox && closeLightbox) {
+    closeLightbox.addEventListener('click', () => {
         lightbox.classList.remove('active');
         document.body.style.overflow = 'auto';
-    }
-});
+    });
+}
+
+if (lightbox) {
+    lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    });
+}
 
 // ========================================
 // ACCORDION FAQ
@@ -229,13 +257,16 @@ accordionBtns.forEach(btn => {
 // ========================================
 // TESTIMONIALS CAROUSEL
 // ========================================
-const carousel = document.getElementById('testimonials-carousel').querySelector('.flex');
+const testimonialsCarousel = document.getElementById('testimonials-carousel');
+const carousel = testimonialsCarousel ? testimonialsCarousel.querySelector('.flex') : null;
 const prevBtn = document.getElementById('prev-testimonial');
 const nextBtn = document.getElementById('next-testimonial');
 const dots = document.querySelectorAll('.testimonial-dot');
 let currentSlide = 0;
 const totalSlides = 3;
 
+// Carousel markup is not on every page: only run it where the slider exists.
+if (carousel) {
 function updateCarousel() {
     const offset = -currentSlide * 100;
     carousel.style.transform = `translateX(${offset}%)`;
@@ -252,15 +283,19 @@ function updateCarousel() {
     });
 }
 
-prevBtn.addEventListener('click', () => {
-    currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
-    updateCarousel();
-});
+if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+        currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+        updateCarousel();
+    });
+}
 
-nextBtn.addEventListener('click', () => {
-    currentSlide = (currentSlide + 1) % totalSlides;
-    updateCarousel();
-});
+if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+        currentSlide = (currentSlide + 1) % totalSlides;
+        updateCarousel();
+    });
+}
 
 dots.forEach((dot, index) => {
     dot.addEventListener('click', () => {
@@ -276,16 +311,17 @@ let autoplayInterval = setInterval(() => {
 }, 5000);
 
 // Pause autoplay on hover
-document.getElementById('testimonials-carousel').addEventListener('mouseenter', () => {
+testimonialsCarousel.addEventListener('mouseenter', () => {
     clearInterval(autoplayInterval);
 });
 
-document.getElementById('testimonials-carousel').addEventListener('mouseleave', () => {
+testimonialsCarousel.addEventListener('mouseleave', () => {
     autoplayInterval = setInterval(() => {
         currentSlide = (currentSlide + 1) % totalSlides;
         updateCarousel();
     }, 5000);
 });
+} // end if (carousel)
 
 // ========================================
 // PRICE CALCULATOR
@@ -294,6 +330,7 @@ const calculateBtn = document.getElementById('calculate-btn');
 const calculatorResult = document.getElementById('calculator-result');
 const totalPriceElement = document.getElementById('total-price');
 
+if (calculateBtn) {
 calculateBtn.addEventListener('click', () => {
     const houseType = document.getElementById('house-type');
     const distance = parseInt(document.getElementById('distance').value) || 0;
@@ -364,12 +401,14 @@ calculateBtn.addEventListener('click', () => {
     
     console.log('Calculator Data:', calculatorData);
 });
+} // end if (calculateBtn)
 
 // ========================================
 // CONTACT FORM
 // ========================================
 const contactForm = document.getElementById('contact-form');
 
+if (contactForm) {
 contactForm.addEventListener('submit', (e) => {
     e.preventDefault();
     
@@ -386,28 +425,31 @@ contactForm.addEventListener('submit', (e) => {
     // Reset form
     contactForm.reset();
 });
+} // end if (contactForm)
 
 // ========================================
 // SCROLL TO TOP BUTTON
 // ========================================
 const scrollTopBtn = document.getElementById('scroll-top');
 
-window.addEventListener('scroll', () => {
-    if (window.pageYOffset > 500) {
-        scrollTopBtn.style.opacity = '1';
-        scrollTopBtn.style.pointerEvents = 'auto';
-    } else {
-        scrollTopBtn.style.opacity = '0';
-        scrollTopBtn.style.pointerEvents = 'none';
-    }
-});
-
-scrollTopBtn.addEventListener('click', () => {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
+if (scrollTopBtn) {
+    window.addEventListener('scroll', () => {
+        if (window.pageYOffset > 500) {
+            scrollTopBtn.style.opacity = '1';
+            scrollTopBtn.style.pointerEvents = 'auto';
+        } else {
+            scrollTopBtn.style.opacity = '0';
+            scrollTopBtn.style.pointerEvents = 'none';
+        }
     });
-});
+
+    scrollTopBtn.addEventListener('click', () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+}
 
 // ========================================
 // SMOOTH SCROLL FOR NAVIGATION LINKS
@@ -415,7 +457,9 @@ scrollTopBtn.addEventListener('click', () => {
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
+        // href="#" alone is not a valid selector; look the target up by id instead.
+        const targetId = this.getAttribute('href').slice(1);
+        const target = targetId ? document.getElementById(decodeURIComponent(targetId)) : null;
         
         if (target) {
             const headerHeight = 100;
@@ -450,7 +494,8 @@ window.addEventListener('load', () => {
     document.body.classList.add('loaded');
     
     // Initialize any lazy loading
-    const lazyImages = document.querySelectorAll('img[loading="lazy"]');
+    // Only images that actually carry a data-src; native loading="lazy" images keep their src.
+    const lazyImages = document.querySelectorAll('img[loading="lazy"][data-src]');
     if ('IntersectionObserver' in window) {
         const imageObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach(entry => {
@@ -635,19 +680,9 @@ if (newsletterForm) {
 // ========================================
 // REAL-TIME CHAT (Basic UI)
 // ========================================
-const chatButton = document.querySelector('.chat-button');
-
-if (chatButton) {
-    chatButton.addEventListener('click', (e) => {
-        e.preventDefault();
-        
-        // Open WhatsApp
-        const whatsappUrl = chatButton.getAttribute('href');
-        window.open(whatsappUrl, '_blank');
-        
-        showNotification('يتم توجيهك إلى واتساب...');
-    });
-}
+// The floating WhatsApp button (.chat-button) is a normal <a href="https://wa.me/...">
+// link and is intentionally NOT intercepted: no preventDefault, no window.open, no toast.
+// Native link behaviour is more reliable (e.g. in-app browsers that block window.open).
 
 // ========================================
 // APPOINTMENT SCHEDULER (Basic)
@@ -692,9 +727,7 @@ window.addEventListener('error', (e) => {
 // ========================================
 // CONSOLE WELCOME MESSAGE
 // ========================================
-console.log('%c🚚 مرحباً بك في ميفوكس!', 'font-size: 24px; color: #f97316; font-weight: bold;');
-console.log('%cنقل العفش الاحترافي في جدة', 'font-size: 16px; color: #3b82f6;');
-console.log('%cاتصل بنا: 0500000000', 'font-size: 14px; color: #10b981;');
+// (Removed leftover welcome messages from a different site template.)
 
 // ========================================
 // INITIALIZE ALL FUNCTIONS
@@ -718,8 +751,12 @@ document.addEventListener('DOMContentLoaded', () => {
 // ========================================
 if ('performance' in window) {
     window.addEventListener('load', () => {
-        const perfData = performance.getEntriesByType('navigation')[0];
-        console.log('📊 Page Load Time:', perfData.loadEventEnd - perfData.loadEventStart, 'ms');
+        // loadEventEnd is only set after the load handlers finish, so read it on the next tick.
+        setTimeout(() => {
+            const perfData = performance.getEntriesByType('navigation')[0];
+            if (!perfData || !perfData.loadEventEnd) return;
+            console.log('📊 Page Load Time:', Math.round(perfData.loadEventEnd - perfData.startTime), 'ms');
+        }, 0);
     });
 }
 
