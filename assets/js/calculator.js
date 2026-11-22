@@ -122,9 +122,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         <i class="fab fa-whatsapp text-lg"></i>
                         <span>احجز السعر عبر الواتساب</span>
                     </a>
-                    <a href="tel:0561110020" class="bg-[#0679c3] hover:bg-blue-600 text-white font-bold px-6 py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                    <a href="tel:0558577619" class="bg-[#0679c3] hover:bg-blue-600 text-white font-bold px-6 py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
                         <i class="fas fa-phone-alt text-base"></i>
-                        <span>اتصال مباشر 0561110020</span>
+                        <span>اتصال مباشر 0558577619</span>
                     </a>
                 </div>
             </div>
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const serviceName = serviceSelect.options[serviceSelect.selectedIndex].text;
         const typeName = typeSelect.options[typeSelect.selectedIndex].text;
         const msg = encodeURIComponent(`السلام عليكم، أود حجز خدمة ${serviceName} لنوع (${typeName}) لعدد (${qty}) مكيفات. السعر المحسوب بالحاسبة هو: ${finalTotal} ريال.`);
-        whatsappBtn.href = `https://wa.me/966561110020?text=${msg}`;
+        whatsappBtn.href = `https://wa.me/966558577619?text=${msg}`;
     }
 
     // Event Listeners
