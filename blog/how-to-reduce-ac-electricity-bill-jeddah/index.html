@@ -219,9 +219,46 @@
                     class="bg-secondary text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 transition flex items-center gap-2 shadow">
                     <i class="fas fa-phone-alt"></i> 0558577619
                 </a>
+                <button id="mobile-menu-btn" type="button"
+                    class="lg:hidden text-gray-700 hover:text-[#0679c3] text-2xl w-10 h-10 flex items-center justify-center rounded-lg"
+                    aria-label="قائمة الموبايل" aria-controls="mobile-menu" aria-expanded="false">
+                    <i class="fas fa-bars"></i>
+                </button>
             </div>
         </div>
     </header>
+    <!-- Mobile Menu Drawer (same markup as other pages) -->
+    <div id="mobile-menu"
+        class="fixed inset-y-0 right-0 w-64 bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 lg:hidden flex flex-col p-6">
+        <div class="flex justify-between items-center mb-8">
+            <span class="text-lg font-bold text-[#0679c3]">ماستر كوول</span>
+            <button id="close-menu" type="button" class="text-gray-600 hover:text-gray-900 text-2xl"
+                aria-label="إغلاق القائمة">&times;</button>
+        </div>
+        <nav class="flex flex-col space-y-4">
+            <a href="https://mastercoolhvac.com/"
+                class="text-gray-700 hover:text-[#0679c3] font-medium py-2">الرئيسية</a>
+            <a href="https://mastercoolhvac.com/about/"
+                class="text-gray-700 hover:text-[#0679c3] font-medium py-2">من نحن</a>
+            <a href="https://mastercoolhvac.com/services/"
+                class="text-gray-700 hover:text-[#0679c3] font-medium py-2">خدماتنا</a>
+            <a href="https://mastercoolhvac.com/ac-cleaning-prices-jeddah/"
+                class="text-gray-700 hover:text-[#0679c3] font-medium py-2">الأسعار</a>
+            <a href="https://mastercoolhvac.com/areas/"
+                class="text-gray-700 hover:text-[#0679c3] font-medium py-2">أحياء جدة</a>
+            <a href="https://mastercoolhvac.com/blog/"
+                class="text-gray-700 hover:text-[#0679c3] font-medium py-2">المدونة</a>
+            <a href="https://mastercoolhvac.com/faq/"
+                class="text-gray-700 hover:text-[#0679c3] font-medium py-2">الأسئلة الشائعة</a>
+            <a href="https://mastercoolhvac.com/contact/"
+                class="text-gray-700 hover:text-[#0679c3] font-medium py-2">تواصل معنا</a>
+        </nav>
+        <div class="mt-auto pt-6">
+            <a href="tel:0558577619"
+                class="block w-full bg-[#0679c3] text-white text-center py-3 rounded-lg font-bold">اتصل بنا
+                0558577619</a>
+        </div>
+    </div>
 
     <!-- Main Container -->
     <div class="container mx-auto px-4 py-8">
@@ -574,6 +611,24 @@
         </div>
     </footer>
 
+    <!-- Mobile menu toggle (self-contained; this page does not load script.js) -->
+    <script>
+        (function () {
+            var btn = document.getElementById('mobile-menu-btn');
+            var menu = document.getElementById('mobile-menu');
+            var closeBtn = document.getElementById('close-menu');
+            if (!btn || !menu) return;
+            function open() { menu.classList.add('active'); btn.setAttribute('aria-expanded', 'true'); }
+            function close() { menu.classList.remove('active'); btn.setAttribute('aria-expanded', 'false'); }
+            btn.addEventListener('click', open);
+            if (closeBtn) closeBtn.addEventListener('click', close);
+            menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', close); });
+            document.addEventListener('click', function (e) {
+                if (!menu.contains(e.target) && !btn.contains(e.target)) close();
+            });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+        })();
+    </script>
 </body>
 
 </html>

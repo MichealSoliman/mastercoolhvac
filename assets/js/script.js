@@ -708,13 +708,7 @@ if (movingDateInput) {
 // ========================================
 // SEO AND PERFORMANCE OPTIMIZATIONS
 // ========================================
-// Add meta description dynamically if needed
-if (!document.querySelector('meta[name="description"]')) {
-    const metaDescription = document.createElement('meta');
-    metaDescription.name = 'description';
-    metaDescription.content = 'ميفوكس - شركة نقل العفش الرائدة في جدة. خدمات نقل احترافية، فك وتركيب، تخزين آمن. اتصل الآن!';
-    document.head.appendChild(metaDescription);
-}
+// (Removed a fallback meta description left over from a different site template; every page has its own description.)
 
 // ========================================
 // ERROR HANDLING
