@@ -1,2 +1,3 @@
 # Internal documents (must never be uploaded or committed)
 *.md
+node_modules/
